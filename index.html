@@ -69,10 +69,52 @@
   .bar .note { color: var(--muted); font-size: 13px; margin-top: 4px; }
   .slogan { margin: 18px 0 6px; font-weight: 600; color: var(--green); }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+  /* the rival's stadium, very slowly coming up behind the poll */
+  #bg { position: fixed; inset: 0; z-index: 0; opacity: 0; filter: grayscale(1); transition: opacity 4s ease, filter 6s ease; pointer-events: none; }
+  #bg svg { width: 100%; height: 100%; display: block; }
+  .card { z-index: 1; }
+  /* the hijack */
+  html.hijack, html.hijack * { cursor: none !important; }
+  #fakecur { position: fixed; left: 0; top: 0; width: 22px; height: 30px; z-index: 91; display: none; pointer-events: none; }
+  #player { position: fixed; left: 0; top: 0; width: 150px; height: 225px; z-index: 90; display: none; pointer-events: none; }
+  #player svg { animation: run 0.28s ease-in-out infinite alternate; }
+  @keyframes run { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-7px) rotate(2deg); } }
+  #bubble { position: absolute; left: 64px; top: -62px; background: #fff; color: #0b7a3c; border: 3px solid #0b7a3c; border-radius: 14px; padding: 8px 14px; font-weight: 800; font-size: 19px; white-space: nowrap; opacity: 0; transition: opacity 0.2s; }
+  #bubble.on { opacity: 1; }
+  #bubble::after { content: ""; position: absolute; left: 24px; bottom: -16px; border: 8px solid transparent; border-top-color: #0b7a3c; }
   @media (max-width: 520px) { .card { padding: 26px 20px 18px; } h1 { font-size: 21px; } }
 </style>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9d6f2"/><stop offset="1" stop-color="#f4efe4"/></linearGradient>
+    <pattern id="stripes" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="40" height="80" fill="#d71920"/><rect x="40" width="40" height="80" fill="#ffffff"/></pattern>
+    <pattern id="crowd" width="18" height="16" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="4" fill="rgba(0,0,0,0.16)"/><circle cx="14" cy="13" r="4" fill="rgba(0,0,0,0.12)"/></pattern>
+    <pattern id="grass" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="60" height="120" fill="#2f8f3a"/><rect x="60" width="60" height="120" fill="#38a043"/></pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <!-- Piraeus: the sea, the cranes, a ferry, and (very small) the anchovies -->
+  <rect y="300" width="1600" height="130" fill="#3b7bbf"/>
+  <g stroke="#56616c" stroke-width="8" fill="none" stroke-linecap="round"><path d="M120 300 V170 H230 M200 170 V300"/><path d="M300 300 V200 H390 M360 200 V300"/></g>
+  <g transform="translate(1030 262)"><rect width="310" height="40" rx="6" fill="#fff"/><rect y="28" width="310" height="12" fill="#1f4e9a"/><rect x="60" y="-24" width="180" height="26" rx="4" fill="#fff"/><rect x="205" y="-50" width="22" height="28" fill="#d71920"/></g>
+  <g fill="#a9cdee"><path d="M560 372 q12 -7 24 0 q-12 7 -24 0 z m24 0 l9 -6 v12 z"/><path d="M610 392 q12 -7 24 0 q-12 7 -24 0 z m24 0 l9 -6 v12 z"/><path d="M660 378 q12 -7 24 0 q-12 7 -24 0 z m24 0 l9 -6 v12 z"/></g>
+  <!-- the stadium: red-and-white stands, the roof, flags, a banner, floodlights -->
+  <g stroke="#3a3f46" stroke-width="10"><path d="M70 470 V140"/><path d="M1530 470 V140"/></g>
+  <g fill="#fffbe0" stroke="#3a3f46" stroke-width="4"><rect x="30" y="110" width="80" height="44" rx="6"/><rect x="1490" y="110" width="80" height="44" rx="6"/></g>
+  <path d="M0 900 V470 Q800 330 1600 470 V900 Z" fill="url(#stripes)"/>
+  <path d="M0 900 V470 Q800 330 1600 470 V900 Z" fill="url(#crowd)"/>
+  <path d="M0 470 Q800 330 1600 470 V444 Q800 304 0 444 Z" fill="#2b2f36"/>
+  <g>
+    <path d="M220 418 V372" stroke="#2b2f36" stroke-width="4"/><path d="M220 372 l34 10 l-34 10 z" fill="#d71920"/>
+    <path d="M520 382 V336" stroke="#2b2f36" stroke-width="4"/><path d="M520 336 l34 10 l-34 10 z" fill="#fff"/>
+    <path d="M1080 382 V336" stroke="#2b2f36" stroke-width="4"/><path d="M1080 336 l34 10 l-34 10 z" fill="#d71920"/>
+    <path d="M1380 418 V372" stroke="#2b2f36" stroke-width="4"/><path d="M1380 372 l34 10 l-34 10 z" fill="#fff"/>
+  </g>
+  <g transform="translate(560 498) rotate(-2)"><rect width="480" height="92" fill="#d71920" stroke="#fff" stroke-width="6"/><text x="240" y="66" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="60" fill="#fff" letter-spacing="8">ΘΡΥΛΟΣ</text></g>
+  <path d="M0 900 L260 690 Q800 640 1340 690 L1600 900 Z" fill="url(#grass)"/>
+  <path d="M520 900 L600 760 Q800 740 1000 760 L1080 900" fill="none" stroke="#fff" stroke-width="5" opacity="0.85"/>
+</svg></div>
 <main class="card" id="card">
   <div class="top" id="topbar"></div>
 
@@ -111,6 +153,22 @@
 <div id="var" role="dialog" aria-live="polite"><div class="tag">VAR</div><div class="scan" id="scan"><i></i></div><div class="msg" id="varmsg">Έλεγχος VAR…</div><button class="btn" id="varok" style="display:none;margin-top:18px">OK</button></div>
 <canvas id="confetti"></canvas>
 
+<!-- a Panathinaikos player (drawn: green shirt, number 13; nobody real) and the cursor he drags -->
+<div id="player" aria-hidden="true"><div id="bubble">Εδώ πρέπει να είσαι!!</div><svg viewBox="0 0 150 225" width="150" height="225">
+  <path d="M58 150 L42 205" stroke="#f1c49b" stroke-width="14" stroke-linecap="round"/><path d="M84 150 L104 200" stroke="#f1c49b" stroke-width="14" stroke-linecap="round"/>
+  <path d="M46 188 L40 208" stroke="#0b7a3c" stroke-width="15" stroke-linecap="round"/><path d="M100 184 L107 204" stroke="#0b7a3c" stroke-width="15" stroke-linecap="round"/>
+  <ellipse cx="38" cy="213" rx="14" ry="7" fill="#111"/><ellipse cx="112" cy="207" rx="14" ry="7" fill="#111"/>
+  <path d="M46 132 H96 L100 160 H76 L72 150 L68 160 H44 Z" fill="#fff" stroke="#d9d9d9" stroke-width="2"/>
+  <path d="M50 80 L30 120" stroke="#0b7a3c" stroke-width="16" stroke-linecap="round"/><circle cx="29" cy="125" r="7" fill="#f1c49b"/>
+  <path d="M44 68 Q71 58 100 68 L98 136 H46 Z" fill="#0b7a3c"/><path d="M62 64 Q71 72 82 64" stroke="#fff" stroke-width="5" fill="none"/>
+  <text x="72" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="30" fill="#fff">13</text>
+  <path d="M96 78 L136 60" stroke="#0b7a3c" stroke-width="16" stroke-linecap="round"/><circle cx="141" cy="57" r="8" fill="#f1c49b"/>
+  <circle cx="72" cy="38" r="24" fill="#f1c49b"/><path d="M48 34 Q52 10 74 12 Q96 12 98 32 Q86 22 72 24 Q60 22 48 34 Z" fill="#2b1d14"/>
+  <circle cx="64" cy="39" r="3" fill="#111"/><circle cx="82" cy="39" r="3" fill="#111"/><path d="M58 31 L69 34 M87 31 L76 34" stroke="#111" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="74" cy="51" rx="6" ry="5" fill="#7a1a1a"/>
+</svg></div>
+<svg id="fakecur" viewBox="0 0 60 80" aria-hidden="true"><path d="M4 4 L4 64 L20 50 L32 76 L44 70 L32 46 L54 46 Z" fill="#fff" stroke="#000" stroke-width="5" stroke-linejoin="round"/></svg>
+
 <script>
 (() => {
   const $ = (s) => document.querySelector(s);
@@ -118,10 +176,11 @@
   const tip = $('#tip'), go = $('#go'), hint = $('#hint'), clover = $('#clover'), topbar = $('#topbar');
   const veil = $('#veil'), agree = $('#agree'), never = $('#never');
   const TAUNTS = ['', 'Ωπ.', 'Πολύ νωρίς.', 'Πρώτα καφές.', 'Ούτε στο όνειρό σου.', 'Σοβαρά τώρα;', 'Μην επιμένεις.', 'Το 10:00 σε περιμένει.', 'Κουράστηκες;', 'Εγώ πάντως όχι.'];
-  let escapes = 0, agreeEscapes = 0, modalShown = false, varBusy = false, tipTimer = 0;
+  let escapes = 0, agreeEscapes = 0, modalShown = false, busy = false, hijacked = false, tipTimer = 0;
+  const bg = $('#bg');
 
   // move a fixed-position element to the spot farthest from the pointer, inside the bounds, clear of the "keep out" boxes
-  const flee = (el, px, py, bounds, keepOut) => {
+  const flee = (el, px, py, bounds, keepOut, opts = {}) => {
     let r = el.getBoundingClientRect();
     if (!el.classList.contains('free')) {
       // a full-width row becomes a small chip once it starts running
@@ -132,15 +191,19 @@
       r = el.getBoundingClientRect();
     }
     const pad = 12, w = r.width, h = r.height;
-    let best = null, bestScore = -1;
-    for (let i = 0; i < 40; i++) {
+    // opts.hop: aim for about that distance from the pointer (a lazy hop) instead of the farthest corner
+    const hop = opts.hop, cur = Math.hypot(r.left + w / 2 - px, r.top + h / 2 - py);
+    let best = null, bestScore = -Infinity;
+    for (let i = 0; i < 60; i++) {
       const x = bounds.left + pad + Math.random() * Math.max(1, bounds.width - w - 2 * pad);
       const y = bounds.top + pad + Math.random() * Math.max(1, bounds.height - h - 2 * pad);
-      const cx = x + w / 2, cy = y + h / 2;
-      let score = Math.hypot(cx - px, cy - py);
+      const d = Math.hypot(x + w / 2 - px, y + h / 2 - py);
+      let score = hop ? -Math.abs(d - Math.max(hop, cur + 40)) : d;
+      if (hop && d < cur + 20) score -= 1000;   // never closer to the pointer than it was
       for (const k of keepOut) if (x < k.right + 8 && x + w > k.left - 8 && y < k.bottom + 8 && y + h > k.top - 8) score -= 2000;
       if (score > bestScore) { bestScore = score; best = [x, y]; }
     }
+    if (opts.dur) el.style.transition = `left ${opts.dur}s cubic-bezier(.3,.7,.3,1), top ${opts.dur}s cubic-bezier(.3,.7,.3,1), background 0.8s`;
     el.style.left = best[0] + 'px'; el.style.top = best[1] + 'px';
   };
   const viewport = () => ({ left: 0, top: 0, width: innerWidth, height: innerHeight, right: innerWidth, bottom: innerHeight });
@@ -159,16 +222,57 @@
     if (escapes >= 5) o930.classList.add('stripes');
     if (escapes >= 8) { hint.classList.add('on'); o1000.classList.add('pulse'); }
     if (escapes === 6 && !modalShown) { modalShown = true; setTimeout(() => veil.classList.add('on'), 450); }
+    if (escapes === 8 && !hijacked) setTimeout(hijack, 700);
+    // very slowly, the rival's stadium comes up behind the poll: first faint and grey, then in colour
+    bg.style.opacity = Math.min(0.9, escapes * 0.09);
+    bg.style.filter = `grayscale(${Math.max(0, 1 - Math.max(0, escapes - 3) * 0.14)})`;
   };
-  const run930 = (x, y) => { flee(o930, x, y, viewport(), [o1000.getBoundingClientRect(), go.getBoundingClientRect()]); escalate(); };
+  // 09:30 runs lazily at first (a short, slow hop; you can almost touch it), faster and farther every time
+  let moving = false, lastX = innerWidth * 0.7, lastY = innerHeight * 0.6;
+  const run930 = (x, y) => {
+    const dur = Math.max(0.22, 1.25 - escapes * 0.12), hop = 110 + escapes * 60;
+    flee(o930, x, y, viewport(), [o1000.getBoundingClientRect(), go.getBoundingClientRect()], { hop, dur });
+    moving = true; setTimeout(() => (moving = false), dur * 1000);
+    escalate();
+  };
+  const reach = () => Math.min(70, 24 + escapes * 6);
 
   document.addEventListener('pointermove', (e) => {
-    if (varBusy) return;
+    lastX = e.clientX; lastY = e.clientY;
+    if (busy) return;
     if (veil.classList.contains('on')) { if (near(agree, e.clientX, e.clientY, 40)) runAgree(e.clientX, e.clientY); return; }
-    if (near(o930, e.clientX, e.clientY, 70)) run930(e.clientX, e.clientY);
+    if (!moving && near(o930, e.clientX, e.clientY, reach())) run930(e.clientX, e.clientY);
   }, { passive: true });
   // a tap or a fast click still never lands
-  o930.addEventListener('pointerdown', (e) => { e.preventDefault(); run930(e.clientX, e.clientY); });
+  o930.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!busy) run930(e.clientX, e.clientY); });
+
+  // the hijack: a Panathinaikos player grabs your cursor and drags it to 10:00 (a page can't move the real pointer,
+  // so it hides it and drags a drawn one; on a phone he just runs in and taps 10:00)
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const hijack = async () => {
+    if (hijacked || busy) return;
+    hijacked = true; busy = true; veil.classList.remove('on');
+    const fine = matchMedia('(pointer: fine)').matches;
+    const pl = $('#player'), cur = $('#fakecur'), bub = $('#bubble'), HX = 141, HY = 57;
+    const r = o1000.getBoundingClientRect(), tx = r.left + 34, ty = r.top + r.height / 2;
+    const sx = fine ? lastX : Math.min(innerWidth - 40, r.right - 30), sy = fine ? lastY : Math.max(90, r.top - 90);
+    const at = (x, y) => `translate(${x - HX}px, ${y - HY}px)`;
+    if (fine) { document.documentElement.classList.add('hijack'); cur.style.display = 'block'; cur.style.transform = `translate(${sx}px, ${sy}px)`; }
+    pl.style.display = 'block';
+    await pl.animate([{ transform: `translate(-220px, ${sy - HY}px)` }, { transform: at(sx, sy) }], { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' }).finished;
+    bub.classList.add('on');
+    const drag = { duration: 1400, easing: 'cubic-bezier(.5,0,.3,1)', fill: 'forwards' };
+    const a = pl.animate([{ transform: at(sx, sy) }, { transform: at(tx, ty) }], drag);
+    if (fine) cur.animate([{ transform: `translate(${sx}px, ${sy}px)` }, { transform: `translate(${tx}px, ${ty}px)` }], drag);
+    await a.finished;
+    r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse');
+    await wait(1600);
+    bub.classList.remove('on');
+    await pl.animate([{ transform: at(tx, ty) }, { transform: `translate(${innerWidth + 80}px, ${ty - HY - 60}px)` }], { duration: 800, easing: 'ease-in', fill: 'forwards' }).finished;
+    pl.style.display = 'none'; cur.style.display = 'none';
+    document.documentElement.classList.remove('hijack');
+    busy = false;
+  };
   o930.addEventListener('click', (e) => { if (e.detail > 0) e.preventDefault(); });
 
   // the small print
@@ -187,12 +291,12 @@
 
   // keyboard (or any other way to tick 09:30): the VAR checks it
   const varCheck = () => {
-    if (varBusy) return;
-    varBusy = true; veil.classList.remove('on');
+    if (busy) return;
+    busy = true; veil.classList.remove('on');
     const v = $('#var'), msg = $('#varmsg'), ok = $('#varok'), scan = $('#scan');
     msg.textContent = 'Έλεγχος VAR…'; ok.style.display = 'none'; scan.style.display = ''; v.classList.add('on');
     setTimeout(() => { scan.style.display = 'none'; msg.textContent = 'Απόφαση: το 09:30 ήταν οφσάιντ. Η ψήφος ακυρώνεται.'; ok.style.display = ''; ok.focus(); }, 2400);
-    ok.onclick = () => { v.classList.remove('on'); r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); varBusy = false; r1000.focus(); };
+    ok.onclick = () => { v.classList.remove('on'); r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); busy = false; r1000.focus(); };
   };
   r930.addEventListener('change', () => { if (r930.checked) { r930.checked = false; varCheck(); } });
   r1000.addEventListener('change', () => { go.disabled = !r1000.checked; });
