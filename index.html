@@ -137,7 +137,7 @@
     <p class="sub">Αποτελέσματα μέχρι στιγμής</p>
     <div class="bar"><div class="head"><span>10:00</span><span id="p1000">0%</span></div><div class="track"><div class="fill" id="f1000" style="background:linear-gradient(90deg,#22c55e,#15803d)"></div></div></div>
     <div class="bar"><div class="head"><span>09:30</span><span>0%</span></div><div class="track"><div class="fill" style="background:#c81e1e"></div></div><div class="note">1 ψήφος από γαύρο · ακυρώθηκε 🐟</div></div>
-    <p class="slogan">Όλοι στις 09:30. Εκτός από εμάς.</p>
+    <p class="slogan">Οι πρωταθλητές ξυπνάνε στις 10:00.</p>
     <p class="foot">Τα αποτελέσματα πιστοποιήθηκαν από το Τμήμα Λογικών Πρωινών. <a href="#" id="again">Ψήφισε ξανά</a></p>
   </section>
 </main>
@@ -176,8 +176,20 @@
   const tip = $('#tip'), go = $('#go'), hint = $('#hint'), clover = $('#clover'), topbar = $('#topbar');
   const veil = $('#veil'), agree = $('#agree'), never = $('#never');
   const TAUNTS = ['', 'Ωπ.', 'Πολύ νωρίς.', 'Πρώτα καφές.', 'Ούτε στο όνειρό σου.', 'Σοβαρά τώρα;', 'Μην επιμένεις.', 'Το 10:00 σε περιμένει.', 'Κουράστηκες;', 'Εγώ πάντως όχι.'];
-  let escapes = 0, agreeEscapes = 0, modalShown = false, busy = false, hijacked = false, tipTimer = 0;
+  let escapes = 0, agreeEscapes = 0, modalShown = false, busy = false, hijacks = 0, tipTimer = 0;
+  const bubble = $('#bubble');
+  const LINES = ['Εδώ πρέπει να είσαι!!', 'Πάλι εσύ; Εδώ!!', 'Είπαμε: 10:00!!', 'Για τελευταία φορά: ΕΔΩ!!'];
   const bg = $('#bg');
+  // the rival's stadium: every try at 09:30 brings it back a little stronger; choosing 10:00 sends it away
+  const showBg = () => {
+    // way slower: nothing for two tries, then 5% a try over 10 s; fully grey until the 10th try, colour by the 20th
+    bg.style.transition = 'opacity 10s ease, filter 12s ease';
+    bg.style.opacity = Math.min(0.9, Math.max(0, escapes - 2) * 0.05);
+    bg.style.filter = `grayscale(${Math.min(1, Math.max(0, 1 - (escapes - 10) * 0.1))})`;
+  };
+  const hideBg = () => { bg.style.transition = 'opacity 1.5s ease, filter 1.5s ease'; bg.style.opacity = 0; };
+  // every way 10:00 gets chosen (a click, the keyboard, "No, never", the VAR, the player) goes through here
+  const pick1000 = () => { r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); hideBg(); };
 
   // move a fixed-position element to the spot farthest from the pointer, inside the bounds, clear of the "keep out" boxes
   const flee = (el, px, py, bounds, keepOut, opts = {}) => {
@@ -222,10 +234,9 @@
     if (escapes >= 5) o930.classList.add('stripes');
     if (escapes >= 8) { hint.classList.add('on'); o1000.classList.add('pulse'); }
     if (escapes === 6 && !modalShown) { modalShown = true; setTimeout(() => veil.classList.add('on'), 450); }
-    if (escapes === 8 && !hijacked) setTimeout(hijack, 700);
+    if (escapes === 5 || (escapes > 5 && (escapes - 5) % 3 === 0)) setTimeout(hijack, 700);   // the player: 5, 8, 11, 14...
     // very slowly, the rival's stadium comes up behind the poll: first faint and grey, then in colour
-    bg.style.opacity = Math.min(0.9, escapes * 0.09);
-    bg.style.filter = `grayscale(${Math.max(0, 1 - Math.max(0, escapes - 3) * 0.14)})`;
+    showBg();
   };
   // 09:30 runs lazily at first (a short, slow hop; you can almost touch it), faster and farther every time
   let moving = false, lastX = innerWidth * 0.7, lastY = innerHeight * 0.6;
@@ -250,8 +261,10 @@
   // so it hides it and drags a drawn one; on a phone he just runs in and taps 10:00)
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const hijack = async () => {
-    if (hijacked || busy) return;
-    hijacked = true; busy = true; veil.classList.remove('on');
+    if (busy || veil.classList.contains('on')) return;
+    busy = true;
+    bubble.textContent = LINES[hijacks === 0 ? 0 : 1 + ((hijacks - 1) % (LINES.length - 1))];
+    hijacks++;
     const fine = matchMedia('(pointer: fine)').matches;
     const pl = $('#player'), cur = $('#fakecur'), bub = $('#bubble'), HX = 141, HY = 57;
     const r = o1000.getBoundingClientRect(), tx = r.left + 34, ty = r.top + r.height / 2;
@@ -265,7 +278,7 @@
     const a = pl.animate([{ transform: at(sx, sy) }, { transform: at(tx, ty) }], drag);
     if (fine) cur.animate([{ transform: `translate(${sx}px, ${sy}px)` }, { transform: `translate(${tx}px, ${ty}px)` }], drag);
     await a.finished;
-    r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse');
+    pick1000();
     await wait(1600);
     bub.classList.remove('on');
     await pl.animate([{ transform: at(tx, ty) }, { transform: `translate(${innerWidth + 80}px, ${ty - HY - 60}px)` }], { duration: 800, easing: 'ease-in', fill: 'forwards' }).finished;
@@ -286,7 +299,7 @@
   never.addEventListener('click', () => {
     veil.classList.remove('on');
     agree.classList.remove('free'); agree.removeAttribute('style'); agree.textContent = 'Συμφωνώ';
-    r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse');
+    pick1000();
   });
 
   // keyboard (or any other way to tick 09:30): the VAR checks it
@@ -296,10 +309,10 @@
     const v = $('#var'), msg = $('#varmsg'), ok = $('#varok'), scan = $('#scan');
     msg.textContent = 'Έλεγχος VAR…'; ok.style.display = 'none'; scan.style.display = ''; v.classList.add('on');
     setTimeout(() => { scan.style.display = 'none'; msg.textContent = 'Απόφαση: το 09:30 ήταν οφσάιντ. Η ψήφος ακυρώνεται.'; ok.style.display = ''; ok.focus(); }, 2400);
-    ok.onclick = () => { v.classList.remove('on'); r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); busy = false; r1000.focus(); };
+    ok.onclick = () => { v.classList.remove('on'); pick1000(); busy = false; r1000.focus(); };
   };
   r930.addEventListener('change', () => { if (r930.checked) { r930.checked = false; varCheck(); } });
-  r1000.addEventListener('change', () => { go.disabled = !r1000.checked; });
+  r1000.addEventListener('change', () => { go.disabled = !r1000.checked; if (r1000.checked) hideBg(); });
 
   // the results (fixed: a page can't count votes)
   const confetti = () => {
