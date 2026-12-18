@@ -180,16 +180,16 @@
   const bubble = $('#bubble');
   const LINES = ['Εδώ πρέπει να είσαι!!', 'Πάλι εσύ; Εδώ!!', 'Είπαμε: 10:00!!', 'Για τελευταία φορά: ΕΔΩ!!'];
   const bg = $('#bg');
-  // the rival's stadium: every try at 09:30 brings it back a little stronger; choosing 10:00 sends it away
+  // the rival's stadium: every try at 09:30 brings it up a little more; only the vote for 10:00 (the results) sends it away
   const showBg = () => {
     // way slower: nothing for two tries, then 5% a try over 10 s; fully grey until the 10th try, colour by the 20th
     bg.style.transition = 'opacity 10s ease, filter 12s ease';
     bg.style.opacity = Math.min(0.9, Math.max(0, escapes - 2) * 0.05);
     bg.style.filter = `grayscale(${Math.min(1, Math.max(0, 1 - (escapes - 10) * 0.1))})`;
   };
-  const hideBg = () => { bg.style.transition = 'opacity 1.5s ease, filter 1.5s ease'; bg.style.opacity = 0; };
+  const hideBg = (sec = 2.5) => { bg.style.transition = `opacity ${sec}s ease, filter ${sec}s ease`; bg.style.opacity = 0; };
   // every way 10:00 gets chosen (a click, the keyboard, "No, never", the VAR, the player) goes through here
-  const pick1000 = () => { r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); hideBg(); };
+  const pick1000 = () => { r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); };
 
   // move a fixed-position element to the spot farthest from the pointer, inside the bounds, clear of the "keep out" boxes
   const flee = (el, px, py, bounds, keepOut, opts = {}) => {
@@ -312,7 +312,7 @@
     ok.onclick = () => { v.classList.remove('on'); pick1000(); busy = false; r1000.focus(); };
   };
   r930.addEventListener('change', () => { if (r930.checked) { r930.checked = false; varCheck(); } });
-  r1000.addEventListener('change', () => { go.disabled = !r1000.checked; if (r1000.checked) hideBg(); });
+  r1000.addEventListener('change', () => { go.disabled = !r1000.checked; });
 
   // the results (fixed: a page can't count votes)
   const confetti = () => {
@@ -328,6 +328,7 @@
     if (!r1000.checked) return;
     $('#form').style.display = 'none'; o930.style.display = 'none';
     $('#results').classList.add('on'); topbar.style.background = '#15803d';
+    hideBg(2.5);   // voted 10:00: the rival's stadium goes away
     setTimeout(() => { $('#f1000').style.width = '100%'; let n = 0; const iv = setInterval(() => { n = Math.min(100, n + 4); $('#p1000').textContent = n + '%'; if (n >= 100) clearInterval(iv); }, 55); confetti(); }, 150);
   });
   $('#again').addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
