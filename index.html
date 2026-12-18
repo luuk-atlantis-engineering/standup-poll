@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ψηφοφορία: ώρα του daily standup</title>
+<style>
+  :root { --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; --brand: #2563eb; --green: #15803d; --green2: #22c55e; --red: #c81e1e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body { font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: #f3f4f6; display: flex; align-items: flex-start; justify-content: center; padding: 8vh 16px 40px; overflow-x: hidden; }
+  .card { width: 100%; max-width: 560px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,0.06); padding: 32px 32px 22px; position: relative; }
+  .top { height: 6px; background: var(--brand); border-radius: 12px 12px 0 0; position: absolute; left: -1px; right: -1px; top: -1px; transition: background 0.8s; }
+  h1 { font-size: 24px; margin: 6px 0 6px; font-weight: 600; }
+  .sub { color: var(--muted); margin: 0 0 22px; font-size: 15px; }
+  .q { font-weight: 600; margin: 0 0 12px; font-size: 16px; }
+  .q .req { color: var(--red); }
+  .opts { position: relative; display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .opt { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: #fff; user-select: none; transform-origin: left center; transition: transform 0.35s cubic-bezier(.2,.8,.2,1.2), border-color 0.6s, background 0.6s, box-shadow 0.6s; width: 100%; }
+  .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #9ca3af; flex: none; display: grid; place-items: center; }
+  .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: transparent; }
+  .opt input:checked + .dot { border-color: var(--brand); }
+  .opt input:checked + .dot::after { background: var(--brand); }
+  .opt input:focus-visible + .dot { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .lbl { font-size: 17px; font-variant-numeric: tabular-nums; }
+  .clover { margin-left: auto; width: 22px; height: 22px; opacity: 0; transition: opacity 1.2s; }
+  #o1000.green { border-color: var(--green2); background: #f0fdf4; }
+  #o1000.green input:checked + .dot, #o1000.green .dot { border-color: var(--green); }
+  #o1000.green input:checked + .dot::after { background: var(--green); }
+  #o1000.pulse { box-shadow: 0 0 0 6px rgba(34,197,94,0.18); }
+  #o930.free { position: fixed; z-index: 30; transition: left 0.28s cubic-bezier(.2,.9,.3,1.1), top 0.28s cubic-bezier(.2,.9,.3,1.1), background 0.8s; box-shadow: 0 4px 14px rgba(0,0,0,0.08); }
+  #o930.stripes { background: repeating-linear-gradient(135deg, #fff 0 14px, #fde2e2 14px 28px); }
+  .tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%) scale(0.9); background: #111827; color: #fff; font-size: 13px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; }
+  .tip.on { opacity: 1; transform: translateX(-50%) scale(1); }
+  .hint { color: var(--green); font-size: 14px; margin: -8px 0 16px; opacity: 0; transition: opacity 0.6s; }
+  .hint.on { opacity: 1; }
+  .btn { appearance: none; border: 0; background: var(--brand); color: #fff; font: inherit; font-weight: 600; font-size: 15px; padding: 10px 22px; border-radius: 8px; cursor: pointer; }
+  .btn:disabled { background: #c7d2fe; cursor: not-allowed; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .foot { color: #9ca3af; font-size: 12px; margin: 22px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
+  /* the small print */
+  .veil { position: fixed; inset: 0; background: rgba(17,24,39,0.45); display: none; align-items: center; justify-content: center; z-index: 40; padding: 16px; }
+  .veil.on { display: flex; }
+  .box { background: #fff; border-radius: 12px; max-width: 460px; width: 100%; padding: 24px; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+  .box h2 { margin: 0 0 10px; font-size: 18px; }
+  .box p { margin: 0 0 18px; color: #374151; line-height: 1.5; font-size: 15px; }
+  .box .row { display: flex; gap: 12px; justify-content: flex-end; position: relative; min-height: 44px; }
+  #agree { white-space: nowrap; }
+  #agree.free { position: fixed; z-index: 50; transition: left 0.25s, top 0.25s; }
+  #o1000 .lbl { transition: font-size 0.35s cubic-bezier(.2,.8,.2,1.2); }
+  #o1000 { transition: padding 0.35s, border-color 0.6s, background 0.6s, box-shadow 0.6s; }
+  /* VAR */
+  #var { position: fixed; inset: 0; background: #0b0f1a; color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 60; text-align: center; padding: 24px; }
+  #var.on { display: flex; }
+  #var .tag { font-weight: 800; letter-spacing: 0.2em; font-size: 56px; border: 4px solid #fff; padding: 4px 22px; border-radius: 10px; }
+  #var .msg { margin-top: 22px; font-size: 20px; min-height: 2.6em; max-width: 520px; line-height: 1.4; }
+  #var .scan { width: 320px; height: 4px; background: rgba(255,255,255,0.15); margin-top: 22px; overflow: hidden; border-radius: 2px; }
+  #var .scan i { display: block; width: 30%; height: 100%; background: #fff; animation: scan 1s linear infinite; }
+  @keyframes scan { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  /* results */
+  #results { display: none; }
+  #results.on { display: block; }
+  .bar { margin: 14px 0; }
+  .bar .head { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 6px; }
+  .bar .track { height: 14px; background: #f3f4f6; border-radius: 7px; overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; border-radius: 7px; transition: width 1.6s cubic-bezier(.2,.8,.2,1); }
+  .bar .note { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .slogan { margin: 18px 0 6px; font-weight: 600; color: var(--green); }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 70; }
+  @media (max-width: 520px) { .card { padding: 26px 20px 18px; } h1 { font-size: 21px; } }
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <div class="top" id="topbar"></div>
+
+  <section id="form">
+    <h1>Ώρα του daily standup</h1>
+    <p class="sub">Η ώρα του daily standup ξανασυζητιέται. Μία ψήφος ανά άτομο · οι απαντήσεις είναι ανώνυμες.</p>
+    <p class="q">Ποια ώρα προτιμάς; <span class="req">*</span></p>
+    <div class="opts" id="opts">
+      <label class="opt" id="o930"><input type="radio" name="t" value="0930"><span class="dot"></span><span class="lbl">09:30</span><span class="tip" id="tip"></span></label>
+      <label class="opt" id="o1000"><input type="radio" name="t" value="1000"><span class="dot"></span><span class="lbl">10:00</span>
+        <svg class="clover" id="clover" viewBox="0 0 24 24" aria-hidden="true"><g fill="#15803d"><circle cx="12" cy="7" r="4.2"/><circle cx="7.2" cy="12.2" r="4.2"/><circle cx="16.8" cy="12.2" r="4.2"/></g><path d="M12 12 Q13 18 16 22" stroke="#15803d" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></label>
+    </div>
+    <p class="hint" id="hint">Απλά πάτα το 10:00.</p>
+    <button class="btn" id="go" disabled>Υποβολή</button>
+    <p class="foot">Δημιουργήθηκε από: Τμήμα Λογικών Πρωινών</p>
+  </section>
+
+  <section id="results">
+    <h1>Ευχαριστούμε για την ψήφο σου!</h1>
+    <p class="sub">Αποτελέσματα μέχρι στιγμής</p>
+    <div class="bar"><div class="head"><span>10:00</span><span id="p1000">0%</span></div><div class="track"><div class="fill" id="f1000" style="background:linear-gradient(90deg,#22c55e,#15803d)"></div></div></div>
+    <div class="bar"><div class="head"><span>09:30</span><span>0%</span></div><div class="track"><div class="fill" style="background:#c81e1e"></div></div><div class="note">1 ψήφος από γαύρο · ακυρώθηκε 🐟</div></div>
+    <p class="slogan">Όλοι στις 09:30. Εκτός από εμάς.</p>
+    <p class="foot">Τα αποτελέσματα πιστοποιήθηκαν από το Τμήμα Λογικών Πρωινών. <a href="#" id="again">Ψήφισε ξανά</a></p>
+  </section>
+</main>
+
+<div class="veil" id="veil">
+  <div class="box" id="box">
+    <h2>Μια μικρή λεπτομέρεια</h2>
+    <p>Επιλέγοντας 09:30, δηλώνεις επίσης ότι ο Ολυμπιακός είναι η καλύτερη ομάδα της Ελλάδας.</p>
+    <div class="row"><button class="btn ghost" id="agree">Συμφωνώ</button><button class="btn" id="never">Όχι, ποτέ!</button></div>
+  </div>
+</div>
+
+<div id="var" role="dialog" aria-live="polite"><div class="tag">VAR</div><div class="scan" id="scan"><i></i></div><div class="msg" id="varmsg">Έλεγχος VAR…</div><button class="btn" id="varok" style="display:none;margin-top:18px">OK</button></div>
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const o930 = $('#o930'), o1000 = $('#o1000'), r930 = o930.querySelector('input'), r1000 = o1000.querySelector('input');
+  const tip = $('#tip'), go = $('#go'), hint = $('#hint'), clover = $('#clover'), topbar = $('#topbar');
+  const veil = $('#veil'), agree = $('#agree'), never = $('#never');
+  const TAUNTS = ['', 'Ωπ.', 'Πολύ νωρίς.', 'Πρώτα καφές.', 'Ούτε στο όνειρό σου.', 'Σοβαρά τώρα;', 'Μην επιμένεις.', 'Το 10:00 σε περιμένει.', 'Κουράστηκες;', 'Εγώ πάντως όχι.'];
+  let escapes = 0, agreeEscapes = 0, modalShown = false, varBusy = false, tipTimer = 0;
+
+  // move a fixed-position element to the spot farthest from the pointer, inside the bounds, clear of the "keep out" boxes
+  const flee = (el, px, py, bounds, keepOut) => {
+    let r = el.getBoundingClientRect();
+    if (!el.classList.contains('free')) {
+      // a full-width row becomes a small chip once it starts running
+      if (el === o930) el.style.width = Math.min(r.width, 150) + 'px';   // (a button keeps its own width: its label may grow)
+      el.style.left = r.left + 'px'; el.style.top = r.top + 'px';
+      el.classList.add('free');
+      void el.offsetWidth;
+      r = el.getBoundingClientRect();
+    }
+    const pad = 12, w = r.width, h = r.height;
+    let best = null, bestScore = -1;
+    for (let i = 0; i < 40; i++) {
+      const x = bounds.left + pad + Math.random() * Math.max(1, bounds.width - w - 2 * pad);
+      const y = bounds.top + pad + Math.random() * Math.max(1, bounds.height - h - 2 * pad);
+      const cx = x + w / 2, cy = y + h / 2;
+      let score = Math.hypot(cx - px, cy - py);
+      for (const k of keepOut) if (x < k.right + 8 && x + w > k.left - 8 && y < k.bottom + 8 && y + h > k.top - 8) score -= 2000;
+      if (score > bestScore) { bestScore = score; best = [x, y]; }
+    }
+    el.style.left = best[0] + 'px'; el.style.top = best[1] + 'px';
+  };
+  const viewport = () => ({ left: 0, top: 0, width: innerWidth, height: innerHeight, right: innerWidth, bottom: innerHeight });
+  const near = (el, x, y, d) => { const r = el.getBoundingClientRect(); const dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom); return Math.hypot(dx, dy) < d; };
+
+  const escalate = () => {
+    escapes++;
+    const t = TAUNTS[Math.min(escapes, TAUNTS.length - 1)];
+    if (t) { tip.textContent = t; tip.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(() => tip.classList.remove('on'), 1500); }
+    // 10:00 grows inside the card (bigger text, more padding), so it never overflows a phone screen
+    const g = Math.min(escapes, 10);
+    o1000.querySelector('.lbl').style.fontSize = 17 + g * 2.6 + 'px';
+    o1000.style.padding = `${12 + g * 2.2}px 16px`;
+    if (escapes >= 3) { o1000.classList.add('green'); }
+    if (escapes >= 4) { clover.style.opacity = 1; topbar.style.background = '#15803d'; }
+    if (escapes >= 5) o930.classList.add('stripes');
+    if (escapes >= 8) { hint.classList.add('on'); o1000.classList.add('pulse'); }
+    if (escapes === 6 && !modalShown) { modalShown = true; setTimeout(() => veil.classList.add('on'), 450); }
+  };
+  const run930 = (x, y) => { flee(o930, x, y, viewport(), [o1000.getBoundingClientRect(), go.getBoundingClientRect()]); escalate(); };
+
+  document.addEventListener('pointermove', (e) => {
+    if (varBusy) return;
+    if (veil.classList.contains('on')) { if (near(agree, e.clientX, e.clientY, 40)) runAgree(e.clientX, e.clientY); return; }
+    if (near(o930, e.clientX, e.clientY, 70)) run930(e.clientX, e.clientY);
+  }, { passive: true });
+  // a tap or a fast click still never lands
+  o930.addEventListener('pointerdown', (e) => { e.preventDefault(); run930(e.clientX, e.clientY); });
+  o930.addEventListener('click', (e) => { if (e.detail > 0) e.preventDefault(); });
+
+  // the small print
+  const runAgree = (x, y) => {
+    flee(agree, x, y, $('#box').getBoundingClientRect(), [never.getBoundingClientRect()]);
+    agreeEscapes++;
+    if (agreeEscapes >= 2) agree.textContent = 'Συμφωνώ (είμαι γαύρος 🐟)';
+  };
+  agree.addEventListener('pointerdown', (e) => { e.preventDefault(); runAgree(e.clientX, e.clientY); });
+  agree.addEventListener('click', (e) => { e.preventDefault(); if (e.detail === 0) varCheck(); });
+  never.addEventListener('click', () => {
+    veil.classList.remove('on');
+    agree.classList.remove('free'); agree.removeAttribute('style'); agree.textContent = 'Συμφωνώ';
+    r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse');
+  });
+
+  // keyboard (or any other way to tick 09:30): the VAR checks it
+  const varCheck = () => {
+    if (varBusy) return;
+    varBusy = true; veil.classList.remove('on');
+    const v = $('#var'), msg = $('#varmsg'), ok = $('#varok'), scan = $('#scan');
+    msg.textContent = 'Έλεγχος VAR…'; ok.style.display = 'none'; scan.style.display = ''; v.classList.add('on');
+    setTimeout(() => { scan.style.display = 'none'; msg.textContent = 'Απόφαση: το 09:30 ήταν οφσάιντ. Η ψήφος ακυρώνεται.'; ok.style.display = ''; ok.focus(); }, 2400);
+    ok.onclick = () => { v.classList.remove('on'); r1000.checked = true; go.disabled = false; o1000.classList.add('green', 'pulse'); varBusy = false; r1000.focus(); };
+  };
+  r930.addEventListener('change', () => { if (r930.checked) { r930.checked = false; varCheck(); } });
+  r1000.addEventListener('change', () => { go.disabled = !r1000.checked; });
+
+  // the results (fixed: a page can't count votes)
+  const confetti = () => {
+    const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+    const P = Array.from({ length: 90 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * 0.6, v: 2 + Math.random() * 3, s: 8 + Math.random() * 10, a: Math.random() * 6.3, w: (Math.random() - 0.5) * 0.08 }));
+    const leaf = (cx, cy, s, a) => { x.save(); x.translate(cx, cy); x.rotate(a); x.fillStyle = '#16a34a'; for (const [dx, dy] of [[0, -0.55], [-0.5, 0.15], [0.5, 0.15]]) { x.beginPath(); x.arc(dx * s, dy * s, s * 0.5, 0, 7); x.fill(); } x.restore(); };
+    let t = 0;
+    const step = () => { x.clearRect(0, 0, c.width, c.height); for (const p of P) { p.y += p.v; p.a += p.w; p.x += Math.sin((t + p.y) / 40); leaf(p.x, p.y, p.s, p.a); } t++; if (t < 260) requestAnimationFrame(step); else x.clearRect(0, 0, c.width, c.height); };
+    step();
+  };
+  go.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (!r1000.checked) return;
+    $('#form').style.display = 'none'; o930.style.display = 'none';
+    $('#results').classList.add('on'); topbar.style.background = '#15803d';
+    setTimeout(() => { $('#f1000').style.width = '100%'; let n = 0; const iv = setInterval(() => { n = Math.min(100, n + 4); $('#p1000').textContent = n + '%'; if (n >= 100) clearInterval(iv); }, 55); confetti(); }, 150);
+  });
+  $('#again').addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
+})();
+</script>
+</body>
+</html>
